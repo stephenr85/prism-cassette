@@ -1,6 +1,5 @@
 <?php
 
-use Prism\Prism\Providers\Provider as ProviderBase;
 use Prism\Prism\ValueObjects\Usage;
 use Rushing\PrismCassette\CassetteManager;
 use Rushing\PrismCassette\CassetteProvider;
@@ -15,7 +14,7 @@ use Rushing\PrismCassette\Contracts\CassetteSerializer;
  * inherited — including the day a Prism bump adds one to this list.
  */
 it('overrides every capability cassette claims to intercept', function () {
-    $intercepted = ['text', 'structured', 'embeddings', 'stream', 'textToSpeech', 'speechToText'];
+    $intercepted = ['text', 'structured', 'embeddings', 'stream', 'textToSpeech', 'speechToText', 'images', 'moderation'];
 
     foreach ($intercepted as $method) {
         $declaring = (new ReflectionMethod(CassetteProvider::class, $method))->getDeclaringClass()->getName();
@@ -27,16 +26,14 @@ it('overrides every capability cassette claims to intercept', function () {
     }
 });
 
-it('documents the capabilities cassette deliberately does NOT tape', function () {
-    // images/moderation are not recorded yet. If Prism keeps them and you decide to tape one,
-    // move it into the intercepted list above and add a serializer. This test simply pins the
-    // current, intentional gap so it's a decision, not an oversight.
-    $notTaped = ['images', 'moderation'];
+it('ships no built-in serializer for images or moderation (intercepted live, not taped)', function () {
+    // images/moderation are intercepted so they never throw "unsupported" through an armed
+    // provider, but cassette has no built-in serializer for them: they run live under
+    // passthrough/record and fail loud on replay until a downstream registers one.
+    $manager = app(CassetteManager::class);
 
-    foreach ($notTaped as $method) {
-        $declaring = (new ReflectionMethod(ProviderBase::class, $method))->getDeclaringClass()->getName();
-        expect($declaring)->toBe(ProviderBase::class);
-    }
+    expect($manager->serializer('images'))->toBeNull()
+        ->and($manager->serializer('moderation'))->toBeNull();
 });
 
 // ── The extension seam ─────────────────────────────────────────────────────

@@ -83,7 +83,7 @@ class CassetteManager
 
     /**
      * Record/replay/passthrough engine for ANY capability, taped through its registered serializer —
-     * the public, provider-agnostic counterpart to {@see CassetteProvider::tapeAudio()}.
+     * the public, provider-agnostic counterpart to {@see CassetteProvider::tapeCapability()}.
      *
      * Prism-native capabilities reach the store through the {@see CassetteProvider} decorator, which
      * only exists once Prism resolves a provider. A capability Prism has no slot for (PrismPlus rerank)

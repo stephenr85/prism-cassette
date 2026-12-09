@@ -287,6 +287,11 @@ package can tape its own capability through the same store, modes, and events. (
 TTS/STT taping is built on this seam — `tts` / `stt` are just capabilities with registered
 serializers.)
 
+Image generation and moderation (`Prism::image()`, `Prism::moderation()`) are intercepted on the same
+seam as the `images` / `moderation` capabilities, with no built-in serializer: they run live under
+passthrough and record, and fail loud on replay. Register an `images` or `moderation` serializer to
+tape them.
+
 There are two moving parts:
 
 **1. A `CassetteSerializer`** teaches cassette how to key, (de)serialize, and describe your capability's

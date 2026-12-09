@@ -12,6 +12,10 @@ use Prism\Prism\Contracts\Message;
 use Prism\Prism\Embeddings\Request as EmbeddingsRequest;
 use Prism\Prism\Embeddings\Response as EmbeddingsResponse;
 use Prism\Prism\Enums\FinishReason;
+use Prism\Prism\Images\Request as ImagesRequest;
+use Prism\Prism\Images\Response as ImagesResponse;
+use Prism\Prism\Moderation\Request as ModerationRequest;
+use Prism\Prism\Moderation\Response as ModerationResponse;
 use Prism\Prism\Providers\Provider;
 use Prism\Prism\Structured\Request as StructuredRequest;
 use Prism\Prism\Structured\Response as StructuredResponse;
@@ -179,7 +183,7 @@ class CassetteProvider extends Provider
     #[\Override]
     public function textToSpeech(TextToSpeechRequest $request): TextToSpeechResponse
     {
-        return $this->tapeAudio('tts', $request, fn () => $this->delegate->textToSpeech($request));
+        return $this->tapeCapability('tts', $request, fn () => $this->delegate->textToSpeech($request));
     }
 
     /**
@@ -188,7 +192,29 @@ class CassetteProvider extends Provider
     #[\Override]
     public function speechToText(SpeechToTextRequest $request): SpeechToTextResponse
     {
-        return $this->tapeAudio('stt', $request, fn () => $this->delegate->speechToText($request));
+        return $this->tapeCapability('stt', $request, fn () => $this->delegate->speechToText($request));
+    }
+
+    /**
+     * Image generation. Like stream()/textToSpeech(), the base Provider::images() throws
+     * "unsupported", so without this override any Prism::image() against a cassette-armed provider
+     * dies even under passthrough. Taped through the 'images' capability seam: with no registered
+     * serializer it runs live for passthrough/record and fails loud on replay; register an 'images'
+     * serializer to record and replay it.
+     */
+    #[\Override]
+    public function images(ImagesRequest $request): ImagesResponse
+    {
+        return $this->tapeCapability('images', $request, fn () => $this->delegate->images($request));
+    }
+
+    /**
+     * Moderation. Mirror of {@see images()} over the 'moderation' capability seam.
+     */
+    #[\Override]
+    public function moderation(ModerationRequest $request): ModerationResponse
+    {
+        return $this->tapeCapability('moderation', $request, fn () => $this->delegate->moderation($request));
     }
 
     /**
@@ -200,7 +226,7 @@ class CassetteProvider extends Provider
      * armed with no serializer, it degrades to the stream() idiom: live for passthrough/record, loud
      * on replay (never a silent empty response).
      */
-    private function tapeAudio(string $capability, object $request, callable $live): object
+    private function tapeCapability(string $capability, object $request, callable $live): object
     {
         // Production path: an armed decorator carries the manager in 'scope' mode, so defer to the
         // shared engine on the manager — the SAME record/replay/dispatch logic PrismPlus rerank taps,
