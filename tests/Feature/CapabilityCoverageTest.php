@@ -4,6 +4,7 @@ use Prism\Prism\ValueObjects\Usage;
 use Rushing\PrismCassette\CassetteManager;
 use Rushing\PrismCassette\CassetteProvider;
 use Rushing\PrismCassette\Contracts\CassetteSerializer;
+use Rushing\PrismCassette\Serializers\ImagesSerializer;
 
 /**
  * The base Prism Provider declares every capability as a concrete method that throws "unsupported".
@@ -26,13 +27,13 @@ it('overrides every capability cassette claims to intercept', function () {
     }
 });
 
-it('ships no built-in serializer for images or moderation (intercepted live, not taped)', function () {
-    // images/moderation are intercepted so they never throw "unsupported" through an armed
-    // provider, but cassette has no built-in serializer for them: they run live under
-    // passthrough/record and fail loud on replay until a downstream registers one.
+it('ships a built-in images serializer, and none for moderation (intercepted live, not taped)', function () {
+    // images are Prism-native, so cassette owns their serializer (bytes embedded at record time).
+    // moderation is intercepted so it never throws "unsupported" through an armed provider, but it
+    // runs live under passthrough/record and fails loud on replay until a downstream registers one.
     $manager = app(CassetteManager::class);
 
-    expect($manager->serializer('images'))->toBeNull()
+    expect($manager->serializer('images'))->toBeInstanceOf(ImagesSerializer::class)
         ->and($manager->serializer('moderation'))->toBeNull();
 });
 

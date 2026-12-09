@@ -31,6 +31,7 @@ use Rushing\PrismCassette\Contracts\CassetteSerializer;
 use Rushing\PrismCassette\Contracts\CassetteStore;
 use Rushing\PrismCassette\Events\CassetteResolved;
 use Rushing\PrismCassette\Exceptions\CassetteMissException;
+use Rushing\PrismCassette\Serializers\ImagesSerializer;
 use Rushing\PrismCassette\Serializers\SpeechToTextSerializer;
 use Rushing\PrismCassette\Serializers\TextToSpeechSerializer;
 use Rushing\PrismCassette\Support\CassetteId;
@@ -291,6 +292,7 @@ class CassetteProvider extends Provider
         return match ($capability) {
             'tts' => new TextToSpeechSerializer,
             'stt' => new SpeechToTextSerializer,
+            'images' => new ImagesSerializer,
             default => null,
         };
     }

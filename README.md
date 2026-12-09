@@ -287,10 +287,11 @@ package can tape its own capability through the same store, modes, and events. (
 TTS/STT taping is built on this seam — `tts` / `stt` are just capabilities with registered
 serializers.)
 
-Image generation and moderation (`Prism::image()`, `Prism::moderation()`) are intercepted on the same
-seam as the `images` / `moderation` capabilities, with no built-in serializer: they run live under
-passthrough and record, and fail loud on replay. Register an `images` or `moderation` serializer to
-tape them.
+Image generation (`Prism::image()`) is taped by the built-in `images` serializer. The image bytes are
+embedded (base64) at record time, so replay never depends on a provider's short-lived image URL; the
+URL is kept in the cassette as provenance only. Moderation (`Prism::moderation()`) is intercepted with
+no built-in serializer: it runs live under passthrough and record and fails loud on replay until you
+register a `moderation` serializer.
 
 There are two moving parts:
 
