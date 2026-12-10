@@ -2,6 +2,7 @@
 
 namespace Rushing\PrismCassette\Tests;
 
+use Laravel\Ai\AiServiceProvider;
 use Orchestra\Testbench\TestCase as OrchestraTestCase;
 use Prism\Prism\PrismServiceProvider;
 use Rushing\PrismCassette\CassetteServiceProvider;
@@ -13,6 +14,7 @@ abstract class TestCase extends OrchestraTestCase
     {
         return [
             PrismServiceProvider::class,
+            AiServiceProvider::class,
             CassetteServiceProvider::class,
         ];
     }

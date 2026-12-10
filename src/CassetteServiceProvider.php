@@ -3,6 +3,7 @@
 namespace Rushing\PrismCassette;
 
 use Illuminate\Support\ServiceProvider;
+use Laravel\Ai\AiManager;
 use Prism\Prism\PrismManager;
 use Rushing\PrismCassette\Commands\CassetteExportCommand;
 use Rushing\PrismCassette\Commands\CassetteImportCommand;
@@ -11,6 +12,7 @@ use Rushing\PrismCassette\Commands\CassetteStatusCommand;
 use Rushing\PrismCassette\Commands\CassetteVerifyCommand;
 use Rushing\PrismCassette\Contracts\CassetteKeyResolver;
 use Rushing\PrismCassette\Contracts\CassetteStore;
+use Rushing\PrismCassette\LaravelAi\CassetteAiManager;
 use Rushing\PrismCassette\Serializers\ImagesSerializer;
 use Rushing\PrismCassette\Serializers\SpeechToTextSerializer;
 use Rushing\PrismCassette\Serializers\TextToSpeechSerializer;
@@ -32,6 +34,11 @@ class CassetteServiceProvider extends ServiceProvider
             $manager->registerSerializer('stt', new SpeechToTextSerializer);
             $manager->registerSerializer('images', new ImagesSerializer);
         });
+
+        if (class_exists(AiManager::class)) {
+            // laravel/ai: tape every provider's text-step and image gateways (see CassetteAiManager).
+            $this->app->extend(AiManager::class, fn (AiManager $manager, $app): AiManager => new CassetteAiManager($app));
+        }
 
         $this->app->bind(CassetteStore::class, fn ($app) => $app->make(CassetteManager::class)->store());
 

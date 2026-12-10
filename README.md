@@ -352,6 +352,16 @@ and `cassette:status` lists your armed capability alongside the Prism providers.
 
 ---
 
+## laravel/ai
+
+When `laravel/ai` (^1.6) is installed, cassette also tapes it, with no extra setup. The service provider swaps in `CassetteAiManager`, which wraps the text-step and image gateways of every resolved provider. Modes, scopes, stores and the `CassetteResolved` event behave the same as for Prism.
+
+- **Per step.** Each agent step is one cassette, so a tool loop replays step by step and your tools still run between steps. A changed tool result changes the next step's key and misses in replay mode.
+- **Legacy keys.** A plain step has only user messages, no attachments, tools or schema, and no tool choice or provider options. It hashes the same payload Prism's `forText` did, so cassettes recorded through Prism replay without re-recording. The same applies to an image call without attachments, size or quality. These records also keep the Prism file shape, so both engines can read them.
+- **Full keys.** Every other step hashes instructions, all messages (including tool calls and results), tool definitions, the schema and the options.
+- **Streaming** passes through untaped.
+- **Fakes win.** `Ai::fake()` and friends replace the cassette gateway on the faked provider.
+
 ## Recipes
 
 ### Record-once corpus seeder

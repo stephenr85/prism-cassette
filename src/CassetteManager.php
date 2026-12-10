@@ -97,9 +97,12 @@ class CassetteManager
      * frame) runs live; a replay miss throws {@see CassetteMissException}; an armed capability with no
      * serializer runs live to record but fails loud on replay (never a silent empty response).
      *
+     * An explicit `$serializer` overrides the registered one, so a second engine (the laravel/ai driver)
+     * can tape into the same `text`/`images` path type as Prism without displacing Prism's serializer.
+     *
      * @param  callable():object  $live  Runs the real call; invoked only on record/passthrough (never on a replay hit).
      */
-    public function tape(string $capability, object $request, callable $live): object
+    public function tape(string $capability, object $request, callable $live, ?CassetteSerializer $serializer = null): object
     {
         $frame = CassetteContext::current();
 
@@ -128,7 +131,7 @@ class CassetteManager
             return $live();
         }
 
-        $serializer = $this->serializer($capability);
+        $serializer ??= $this->serializer($capability);
 
         if ($serializer === null) {
             if ($mode === 'replay') {
