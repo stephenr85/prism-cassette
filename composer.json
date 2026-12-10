@@ -1,7 +1,14 @@
 {
     "name": "rushing/prism-cassette",
     "description": "Deterministic Prism record/replay for tests and application code",
-    "keywords": ["laravel", "prism", "llm", "fixtures", "record", "replay"],
+    "keywords": [
+        "laravel",
+        "prism",
+        "llm",
+        "fixtures",
+        "record",
+        "replay"
+    ],
     "license": "MIT",
     "authors": [
         {
@@ -16,10 +23,11 @@
         "prism-php/prism": "^0.100"
     },
     "require-dev": {
-        "orchestra/testbench": "^9.0|^10.0|^11.0",
-        "pestphp/pest": "^2.0|^3.0",
-        "pestphp/pest-plugin-laravel": "^2.0|^3.0",
-        "laravel/pint": "^1.0"
+        "orchestra/testbench": "^10.0|^11.0",
+        "pestphp/pest": "^4.0",
+        "pestphp/pest-plugin-laravel": "^4.0",
+        "laravel/pint": "^1.0",
+        "laravel/ai": "^1.6"
     },
     "autoload": {
         "psr-4": {
@@ -50,6 +58,17 @@
     "config": {
         "allow-plugins": {
             "pestphp/pest-plugin": true
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-4hy6-m98j-dz9f": "Malformed Packagist range '>=12.45.0|<13.27.0' matches every Laravel >=12.45; fixed in 13.27.0",
+                    "PKSA-8qx3-n5y5-vvnd": "Malformed Packagist range '<11.44.1|>=12|<12.1.1' matches every Laravel >=12; fixed in 12.1.1"
+                }
+            }
         }
+    },
+    "suggest": {
+        "laravel/ai": "Record and replay laravel/ai agent steps and images (^1.6)"
     }
 }
