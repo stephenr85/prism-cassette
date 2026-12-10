@@ -8,13 +8,16 @@ use Laravel\Ai\Contracts\Providers\TextProvider;
 use Laravel\Ai\Gateway\StepContext;
 use Laravel\Ai\Gateway\StepResponse;
 use Laravel\Ai\Gateway\TextGenerationOptions;
+use RuntimeException;
+use Rushing\PrismCassette\CassetteContext;
 use Rushing\PrismCassette\CassetteManager;
 
 /**
  * Decorates a provider's text gateway so each agent step records and replays through cassette.
  *
  * Taping is per step, not per agent call: a tool loop replays step by step, and the tools still
- * run between steps. Streaming passes through untaped.
+ * run between steps. Streaming passes through untaped when recording and throws in replay mode, as
+ * the Prism driver does.
  */
 class CassetteTextGateway implements StepTextGateway
 {
@@ -60,6 +63,13 @@ class CassetteTextGateway implements StepTextGateway
         ?int $timeout,
         StepContext $stepContext,
     ): Generator {
+        if ((CassetteContext::current()?->mode ?? $this->cassette->resolveMode()) === 'replay') {
+            throw new RuntimeException(
+                "prism-cassette: streaming replay is not yet supported (provider={$provider->name()}, model={$model}). "
+                .'Use CASSETTE_MODE=passthrough for streamed agents, or record/replay the non-streaming prompt() path.'
+            );
+        }
+
         return yield from $this->inner->generateStreamStep($invocationId, $provider, $model, $instructions, $messages, $tools, $schema, $options, $timeout, $stepContext);
     }
 }

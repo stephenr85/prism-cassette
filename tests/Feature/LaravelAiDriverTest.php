@@ -266,3 +266,10 @@ it('replays a generated image byte-identically and keys it like Prism', function
 
     expect((new ImageSerializer)->key(new ImageRequest('openai', 'gpt-image-2', 'a red apple', [], null, null, [])))->toBe($prismKey);
 });
+
+it('refuses to stream in replay mode instead of going live', function () {
+    cassetteMode('replay');
+    armScripted(new ScriptedTextGateway);
+
+    iterator_to_array(agent()->stream('Pair a stout.', provider: 'openai', model: 'gpt-test'));
+})->throws(RuntimeException::class, 'streaming replay is not yet supported');
