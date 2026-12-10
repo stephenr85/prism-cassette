@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a18d2c9e6d196bbcf3b8baa3ac510c04",
+    "content-hash": "3b61368efd5fe010150ae8b7c0ccc353",
     "packages": [
         {
             "name": "brick/math",
@@ -3188,6 +3188,81 @@
             },
             "time": "2026-11-14T23:23:20+00:00",
             "published-time": "2026-11-14T23:35:39+00:00"
+        },
+        {
+            "name": "rushing/laravel-cassette",
+            "version": "dev-main",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/stephenr85/laravel-cassette.git",
+                "reference": "b66f2a7f106147bf93a41122c71a8ca517fdde0e"
+            },
+            "require": {
+                "illuminate/contracts": "^11.0|^12.0|^13.0",
+                "illuminate/support": "^11.0|^12.0|^13.0",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "laravel/ai": "^1.6",
+                "laravel/pint": "^1.0",
+                "orchestra/testbench": "^10.0|^11.0",
+                "pestphp/pest": "^4.0",
+                "pestphp/pest-plugin-laravel": "^4.0"
+            },
+            "suggest": {
+                "laravel/ai": "Taped automatically: every provider's text steps and image generation record and replay.",
+                "rushing/prism-cassette": "Adapter that tapes prism-php/prism calls through this core."
+            },
+            "default-branch": true,
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Rushing\\LaravelCassette\\CassetteServiceProvider"
+                    ],
+                    "aliases": {
+                        "Cassette": "Rushing\\LaravelCassette\\Facades\\Cassette"
+                    }
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Rushing\\LaravelCassette\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Rushing\\LaravelCassette\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "@php vendor/bin/pest"
+                ],
+                "lint": [
+                    "vendor/bin/pint"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Stephen Rushing",
+                    "email": "stephen@rushing.dev"
+                }
+            ],
+            "description": "Deterministic record/replay of AI calls for Laravel tests and application code: engine-neutral core with laravel/ai taping built in",
+            "keywords": [
+                "ai",
+                "cassette",
+                "fixtures",
+                "laravel",
+                "llm",
+                "record",
+                "replay"
+            ],
+            "time": "2026-12-10T19:26:06+00:00"
         },
         {
             "name": "symfony/clock",
@@ -10540,7 +10615,9 @@
     ],
     "aliases": [],
     "minimum-stability": "dev",
-    "stability-flags": {},
+    "stability-flags": {
+        "rushing/laravel-cassette": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

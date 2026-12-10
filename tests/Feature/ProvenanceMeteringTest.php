@@ -17,7 +17,7 @@ use Rushing\PrismCassette\CassetteProvider;
 // ── AC4: Event cannot be queued ──────────────────────────────────────────────
 
 it('CassetteResolved does not implement ShouldQueue', function () {
-    expect(CassetteResolved::class)->not->toImplement(ShouldQueue::class);
+    expect(class_implements(CassetteResolved::class))->not->toHaveKey(ShouldQueue::class);
 });
 
 // ── AC1: Every record dispatches CassetteResolved with replayed=false ────────

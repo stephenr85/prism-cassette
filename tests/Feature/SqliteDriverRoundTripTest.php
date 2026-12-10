@@ -162,8 +162,7 @@ it('cassette:prune removes unreferenced cassettes and keeps referenced ones', fu
 // ── AC5: Driver selection is config-driven via named stores ─────────────────
 
 it('SqliteCassetteStore implements the CassetteStore contract', function () {
-    expect(SqliteCassetteStore::class)
-        ->toImplement(CassetteStore::class);
+    expect(class_implements(SqliteCassetteStore::class))->toHaveKey(CassetteStore::class);
 });
 
 it('CassetteManager resolves the sqlite driver from config', function () {
