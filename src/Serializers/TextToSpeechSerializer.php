@@ -6,7 +6,8 @@ use Prism\Prism\Audio\AudioResponse;
 use Prism\Prism\Audio\TextToSpeechRequest;
 use Prism\Prism\ValueObjects\GeneratedAudio;
 use Prism\Prism\ValueObjects\Usage;
-use Rushing\PrismCassette\Contracts\CassetteSerializer;
+use Rushing\LaravelCassette\Contracts\CassetteSerializer;
+use Rushing\LaravelCassette\Support\Usage as CassetteUsage;
 
 /**
  * Tapes Prism-native text-to-speech (provider->textToSpeech(): AudioResponse). Ships in cassette
@@ -85,8 +86,8 @@ class TextToSpeechSerializer implements CassetteSerializer
         );
     }
 
-    public function usage(object $response): Usage
+    public function usage(object $response): CassetteUsage
     {
-        return new Usage(0, 0);
+        return CassetteUsage::none();
     }
 }

@@ -1,6 +1,6 @@
 {
     "name": "rushing/prism-cassette",
-    "description": "Deterministic Prism record/replay for tests and application code",
+    "description": "Prism adapter for rushing/laravel-cassette: deterministic record/replay of prism-php/prism calls",
     "keywords": [
         "laravel",
         "prism",
@@ -18,9 +18,10 @@
     ],
     "require": {
         "php": "^8.2",
-        "illuminate/support": "^11.0|^12.0|^13.0",
         "illuminate/contracts": "^11.0|^12.0|^13.0",
-        "prism-php/prism": "^0.100"
+        "illuminate/support": "^11.0|^12.0|^13.0",
+        "prism-php/prism": "^0.100",
+        "rushing/laravel-cassette": "dev-main"
     },
     "require-dev": {
         "orchestra/testbench": "^10.0|^11.0",
@@ -42,11 +43,8 @@
     "extra": {
         "laravel": {
             "providers": [
-                "Rushing\\PrismCassette\\CassetteServiceProvider"
-            ],
-            "aliases": {
-                "Cassette": "Rushing\\PrismCassette\\Facades\\Cassette"
-            }
+                "Rushing\\PrismCassette\\PrismCassetteServiceProvider"
+            ]
         }
     },
     "scripts": {
@@ -68,7 +66,10 @@
             }
         }
     },
-    "suggest": {
-        "laravel/ai": "Record and replay laravel/ai agent steps and images (^1.6)"
-    }
+    "repositories": [
+        {
+            "type": "git",
+            "url": "https://github.com/stephenr85/laravel-cassette.git"
+        }
+    ]
 }

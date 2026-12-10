@@ -6,7 +6,9 @@ use Prism\Prism\Audio\SpeechToTextRequest;
 use Prism\Prism\Audio\TextResponse;
 use Prism\Prism\ValueObjects\Media\Audio;
 use Prism\Prism\ValueObjects\Usage;
-use Rushing\PrismCassette\Contracts\CassetteSerializer;
+use Rushing\LaravelCassette\Contracts\CassetteSerializer;
+use Rushing\LaravelCassette\Support\Usage as CassetteUsage;
+use Rushing\PrismCassette\Support\PrismUsage;
 
 /**
  * Tapes Prism-native speech-to-text (provider->speechToText(): Audio\TextResponse). Ships in cassette
@@ -81,10 +83,10 @@ class SpeechToTextSerializer implements CassetteSerializer
         );
     }
 
-    public function usage(object $response): Usage
+    public function usage(object $response): CassetteUsage
     {
         /** @var TextResponse $response */
-        return $response->usage ?? new Usage(0, 0);
+        return PrismUsage::toCassette($response->usage);
     }
 
     /** Stable identity for the source clip: hashed base64, else url, else filename. */

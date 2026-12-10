@@ -15,11 +15,11 @@ use Prism\Prism\ValueObjects\Media\Text;
 use Prism\Prism\ValueObjects\Messages\UserMessage;
 use Prism\Prism\ValueObjects\Meta;
 use Prism\Prism\ValueObjects\Usage;
-use Rushing\PrismCassette\CassetteManager;
+use Rushing\LaravelCassette\CassetteManager;
+use Rushing\LaravelCassette\Contracts\CassetteStore;
+use Rushing\LaravelCassette\Drivers\FileCassetteStore;
+use Rushing\LaravelCassette\Drivers\SqliteCassetteStore;
 use Rushing\PrismCassette\CassetteProvider;
-use Rushing\PrismCassette\Contracts\CassetteStore;
-use Rushing\PrismCassette\Drivers\FileCassetteStore;
-use Rushing\PrismCassette\Drivers\SqliteCassetteStore;
 
 // ── AC1: Round-trip text cassettes (file → SQLite → file) ───────────────────
 

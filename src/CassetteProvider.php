@@ -26,16 +26,20 @@ use Prism\Prism\ValueObjects\EmbeddingsUsage;
 use Prism\Prism\ValueObjects\Meta;
 use Prism\Prism\ValueObjects\Usage;
 use RuntimeException;
+use Rushing\LaravelCassette\CassetteContext;
+use Rushing\LaravelCassette\CassetteManager;
+use Rushing\LaravelCassette\Contracts\CassetteSerializer;
+use Rushing\LaravelCassette\Contracts\CassetteStore;
+use Rushing\LaravelCassette\Events\CassetteResolved;
+use Rushing\LaravelCassette\Exceptions\CassetteMissException;
+use Rushing\LaravelCassette\Support\CassetteId;
+use Rushing\LaravelCassette\Support\Usage as CassetteUsage;
 use Rushing\PrismCassette\Contracts\CassetteKeyResolver;
-use Rushing\PrismCassette\Contracts\CassetteSerializer;
-use Rushing\PrismCassette\Contracts\CassetteStore;
-use Rushing\PrismCassette\Events\CassetteResolved;
-use Rushing\PrismCassette\Exceptions\CassetteMissException;
 use Rushing\PrismCassette\Serializers\ImagesSerializer;
 use Rushing\PrismCassette\Serializers\SpeechToTextSerializer;
 use Rushing\PrismCassette\Serializers\TextToSpeechSerializer;
-use Rushing\PrismCassette\Support\CassetteId;
 use Rushing\PrismCassette\Support\CassetteKey;
+use Rushing\PrismCassette\Support\PrismUsage;
 
 class CassetteProvider extends Provider
 {
@@ -356,7 +360,7 @@ class CassetteProvider extends Provider
         string $type,
         string $provider,
         string $model,
-        Usage|EmbeddingsUsage $usage,
+        Usage|EmbeddingsUsage|CassetteUsage $usage,
         bool $replayed,
         string $mode,
         string $key,
@@ -368,7 +372,7 @@ class CassetteProvider extends Provider
             type: $type,
             provider: $provider,
             model: $model,
-            usage: $usage,
+            usage: $usage instanceof CassetteUsage ? $usage : PrismUsage::toCassette($usage),
             replayed: $replayed,
             mode: $mode,
             group: $group,

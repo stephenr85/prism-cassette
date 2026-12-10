@@ -1,5 +1,23 @@
 # rushing/prism-cassette
 
+> **Split (v2):** the engine-neutral core (manager, scopes, stores, commands, events, contracts, and
+> laravel/ai taping) now lives in [`rushing/laravel-cassette`](https://github.com/stephenr85/laravel-cassette).
+> This package is only the Prism adapter and requires the core. The last single-package commit is
+> tagged `presplit-e17dcee`.
+>
+> | Before | After |
+> |---|---|
+> | `Rushing\PrismCassette\CassetteManager`, `CassetteScope`, `CassetteContext`, `CassetteContextFrame` | `Rushing\LaravelCassette\…` |
+> | `Rushing\PrismCassette\{Commands,Drivers,Events,Exceptions,Facades,LaravelAi}\*` | `Rushing\LaravelCassette\{…}\*` |
+> | `Rushing\PrismCassette\Contracts\{CassetteSerializer,CassetteStore,NamingStrategy,RefinesEventMetering}` | `Rushing\LaravelCassette\Contracts\…` |
+> | `Rushing\PrismCassette\Support\{CassetteId,ContentAddressedStrategy}` | `Rushing\LaravelCassette\Support\…` |
+> | `Rushing\PrismCassette\CassetteServiceProvider` | `Rushing\LaravelCassette\CassetteServiceProvider` (core) + `Rushing\PrismCassette\PrismCassetteServiceProvider` (Prism arming) |
+> | `CassetteSerializer::usage()` and `CassetteResolved::$usage`: Prism `Usage\|EmbeddingsUsage` | `Rushing\LaravelCassette\Support\Usage` (same field names; embeddings tokens are `promptTokens`) |
+>
+> Unchanged here: `CassetteProvider`, `Contracts\CassetteKeyResolver`, `Support\CassetteKey`, `Serializers\*`.
+> Config keys `cassette.providers` and `cassette.key_resolver` still apply. Stored cassettes are untouched.
+
+
 Deterministic record/replay for [Prism](https://github.com/prism-php/prism) — the Laravel LLM toolkit.
 
 Make one real API call. Replay it forever. Zero cost, zero network, fully offline.
@@ -91,7 +109,7 @@ In tests, `runningUnitTests()` forces `replay` regardless of the global. To reco
 
 ## Arming providers
 
-`CassetteServiceProvider` extends every Prism provider with the cassette decorator automatically on boot — **in every mode, including global `passthrough`**. Providers that aren't configured (missing API key, etc.) are skipped silently. The decorator operates in `'scope'` mode: it passes through transparently unless a cassette scope is active or a store/global mode says to tape.
+`PrismCassetteServiceProvider` extends every Prism provider with the cassette decorator automatically on boot — **in every mode, including global `passthrough`**. Providers that aren't configured (missing API key, etc.) are skipped silently. The decorator operates in `'scope'` mode: it passes through transparently unless a cassette scope is active or a store/global mode says to tape.
 
 The armed decorator's passthrough path costs ~5–6 µs per Prism call (measured against a bare delegate) — noise next to any live LLM call, which is why there is no boot-time disarm.
 
@@ -112,7 +130,7 @@ which prints the global mode, the armed provider keys, any directly-armed non-Pr
 All cassette activity is opt-in. Wrap the code that makes Prism calls in a scope:
 
 ```php
-use Rushing\PrismCassette\Facades\Cassette;
+use Rushing\LaravelCassette\Facades\Cassette;
 
 Cassette::group('my-group', 'my-store')->play(function () {
     // Any Prism text / structured / embeddings calls here are cassette-intercepted
@@ -226,7 +244,7 @@ php artisan cassette:prune --store=file --days=90
 After every cassette interaction (record or replay) the package fires a synchronous `CassetteResolved` event. The app listens; the package never bills or meters itself.
 
 ```php
-use Rushing\PrismCassette\Events\CassetteResolved;
+use Rushing\LaravelCassette\Events\CassetteResolved;
 
 class MeterCassetteResolved
 {
@@ -244,7 +262,7 @@ class MeterCassetteResolved
 Register it in your `EventServiceProvider`:
 
 ```php
-use Rushing\PrismCassette\Events\CassetteResolved;
+use Rushing\LaravelCassette\Events\CassetteResolved;
 
 protected $listen = [
     CassetteResolved::class => [MeterCassetteResolved::class],
@@ -300,7 +318,7 @@ request/response types — the type-specific work `tape()` defers to. "Who owns 
 the serializer," so it ships from *your* package, not cassette:
 
 ```php
-use Rushing\PrismCassette\Contracts\CassetteSerializer;
+use Rushing\LaravelCassette\Contracts\CassetteSerializer;
 
 class RerankSerializer implements CassetteSerializer
 {
@@ -326,7 +344,7 @@ declare it (this is what frees you from configuring a decoy Prism provider just 
 // In your package's service-provider boot():
 public function boot(): void
 {
-    $manager = $this->app->make(\Rushing\PrismCassette\CassetteManager::class);
+    $manager = $this->app->make(\Rushing\LaravelCassette\CassetteManager::class);
     $manager->registerSerializer('rerank', new RerankSerializer);
     $manager->armCapability('rerank');   // now record/replay scopes work with no Prism provider armed
 }
@@ -336,7 +354,7 @@ public function boot(): void
 callers who hold the driver directly are taped too:
 
 ```php
-$response = app(\Rushing\PrismCassette\CassetteManager::class)->tape(
+$response = app(\Rushing\LaravelCassette\CassetteManager::class)->tape(
     'rerank',                    // the capability key (must have a registered serializer)
     $subject,                    // the request object your serializer keys on
     fn () => $driver->rerank($request),   // the live call — invoked only on record/passthrough, never on a replay hit
@@ -367,7 +385,7 @@ When `laravel/ai` (^1.6) is installed, cassette also tapes it, with no extra set
 ### Record-once corpus seeder
 
 ```php
-use Rushing\PrismCassette\Facades\Cassette;
+use Rushing\LaravelCassette\Facades\Cassette;
 
 foreach ($sections as $section) {
     Cassette::group('corpus', 'corpus')->play(function () use ($section) {

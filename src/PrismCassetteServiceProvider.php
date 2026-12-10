@@ -3,44 +3,30 @@
 namespace Rushing\PrismCassette;
 
 use Illuminate\Support\ServiceProvider;
-use Laravel\Ai\AiManager;
 use Prism\Prism\PrismManager;
-use Rushing\PrismCassette\Commands\CassetteExportCommand;
-use Rushing\PrismCassette\Commands\CassetteImportCommand;
-use Rushing\PrismCassette\Commands\CassettePruneCommand;
-use Rushing\PrismCassette\Commands\CassetteStatusCommand;
-use Rushing\PrismCassette\Commands\CassetteVerifyCommand;
+use Rushing\LaravelCassette\CassetteManager;
 use Rushing\PrismCassette\Contracts\CassetteKeyResolver;
-use Rushing\PrismCassette\Contracts\CassetteStore;
-use Rushing\PrismCassette\LaravelAi\CassetteAiManager;
 use Rushing\PrismCassette\Serializers\ImagesSerializer;
 use Rushing\PrismCassette\Serializers\SpeechToTextSerializer;
 use Rushing\PrismCassette\Serializers\TextToSpeechSerializer;
 use Rushing\PrismCassette\Support\CassetteKey;
 
-class CassetteServiceProvider extends ServiceProvider
+/**
+ * The Prism adapter for rushing/laravel-cassette: decorates every configured Prism provider with a
+ * {@see CassetteProvider} so its calls record and replay through the cassette core.
+ */
+class PrismCassetteServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__.'/../config/cassette.php', 'cassette');
-
-        $this->app->singleton(CassetteManager::class);
+        $this->mergeConfigFrom(__DIR__.'/../config/prism-cassette.php', 'cassette');
 
         $this->app->afterResolving(CassetteManager::class, function (CassetteManager $manager): void {
-            // Prism-native audio and image capabilities: their request/response types are Prism's, so their
-            // serializers ship here. Downstream, non-Prism capabilities register their own via the
-            // same seam (CassetteManager::registerSerializer), guarded by class_exists.
+            // Prism-native audio and image capabilities: their request/response types are Prism's.
             $manager->registerSerializer('tts', new TextToSpeechSerializer);
             $manager->registerSerializer('stt', new SpeechToTextSerializer);
             $manager->registerSerializer('images', new ImagesSerializer);
         });
-
-        if (class_exists(AiManager::class)) {
-            // laravel/ai: tape every provider's text-step and image gateways (see CassetteAiManager).
-            $this->app->extend(AiManager::class, fn (AiManager $manager, $app): AiManager => new CassetteAiManager($app));
-        }
-
-        $this->app->bind(CassetteStore::class, fn ($app) => $app->make(CassetteManager::class)->store());
 
         $this->app->bind(
             CassetteKeyResolver::class,
@@ -50,20 +36,6 @@ class CassetteServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->publishes([
-            __DIR__.'/../config/cassette.php' => config_path('cassette.php'),
-        ], 'cassette-config');
-
-        if ($this->app->runningInConsole()) {
-            $this->commands([
-                CassetteExportCommand::class,
-                CassetteImportCommand::class,
-                CassetteVerifyCommand::class,
-                CassettePruneCommand::class,
-                CassetteStatusCommand::class,
-            ]);
-        }
-
         $this->armProviders();
     }
 
@@ -92,8 +64,7 @@ class CassetteServiceProvider extends ServiceProvider
 
             // Arm in 'scope' mode: the global CASSETTE_MODE drives all Prism calls by
             // default. A CassetteContextFrame (pushed by Cassette::group()->play()) overrides
-            // the mode, store, and group label for a specific block — scopes are overrides,
-            // not activation mechanisms.
+            // the mode, store, and group label for a specific block.
             $prismManager->extend($providerKey, fn ($app, array $config) => new CassetteProvider(
                 delegate: $delegate,
                 store: null,

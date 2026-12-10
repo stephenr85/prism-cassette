@@ -9,15 +9,15 @@ use Prism\Prism\Text\Response as TextResponse;
 use Prism\Prism\ValueObjects\Messages\UserMessage;
 use Prism\Prism\ValueObjects\Meta;
 use Prism\Prism\ValueObjects\Usage;
-use Rushing\PrismCassette\CassetteContext;
-use Rushing\PrismCassette\CassetteContextFrame;
-use Rushing\PrismCassette\CassetteManager;
+use Rushing\LaravelCassette\CassetteContext;
+use Rushing\LaravelCassette\CassetteContextFrame;
+use Rushing\LaravelCassette\CassetteManager;
+use Rushing\LaravelCassette\Contracts\NamingStrategy;
+use Rushing\LaravelCassette\Drivers\FileCassetteStore;
+use Rushing\LaravelCassette\Exceptions\CassetteMissException;
+use Rushing\LaravelCassette\Support\CassetteId;
+use Rushing\LaravelCassette\Support\ContentAddressedStrategy;
 use Rushing\PrismCassette\CassetteProvider;
-use Rushing\PrismCassette\Contracts\NamingStrategy;
-use Rushing\PrismCassette\Drivers\FileCassetteStore;
-use Rushing\PrismCassette\Exceptions\CassetteMissException;
-use Rushing\PrismCassette\Support\CassetteId;
-use Rushing\PrismCassette\Support\ContentAddressedStrategy;
 
 // ── AC1: global-mode behaviour (manager injected, as the service provider does) ────────
 

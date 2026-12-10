@@ -10,9 +10,9 @@ use Prism\Prism\Text\Response as TextResponse;
 use Prism\Prism\ValueObjects\Messages\UserMessage;
 use Prism\Prism\ValueObjects\Meta;
 use Prism\Prism\ValueObjects\Usage;
-use Rushing\PrismCassette\CassetteManager;
+use Rushing\LaravelCassette\CassetteManager;
+use Rushing\LaravelCassette\Events\CassetteResolved;
 use Rushing\PrismCassette\CassetteProvider;
-use Rushing\PrismCassette\Events\CassetteResolved;
 
 // ── AC4: Event cannot be queued ──────────────────────────────────────────────
 

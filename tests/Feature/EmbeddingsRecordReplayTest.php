@@ -11,11 +11,11 @@ use Prism\Prism\ValueObjects\Embedding;
 use Prism\Prism\ValueObjects\EmbeddingsUsage;
 use Prism\Prism\ValueObjects\Media\Text;
 use Prism\Prism\ValueObjects\Meta;
-use Rushing\PrismCassette\CassetteManager;
+use Rushing\LaravelCassette\CassetteManager;
+use Rushing\LaravelCassette\Drivers\FileCassetteStore;
+use Rushing\LaravelCassette\Exceptions\CassetteMissException;
 use Rushing\PrismCassette\CassetteProvider;
-use Rushing\PrismCassette\CassetteServiceProvider;
-use Rushing\PrismCassette\Drivers\FileCassetteStore;
-use Rushing\PrismCassette\Exceptions\CassetteMissException;
+use Rushing\PrismCassette\PrismCassetteServiceProvider;
 
 // ── Unit: CassetteProvider ───────────────────────────────────────────────
 
@@ -217,7 +217,7 @@ function spyDelegate(): ProviderBase
 function reboot(): void
 {
     app()->forgetInstance(CassetteManager::class);
-    $sp = new CassetteServiceProvider(app());
+    $sp = new PrismCassetteServiceProvider(app());
     $sp->register();
     $sp->boot();
 }

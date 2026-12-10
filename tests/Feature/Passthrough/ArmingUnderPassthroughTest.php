@@ -1,9 +1,9 @@
 <?php
 
 use Prism\Prism\PrismManager;
-use Rushing\PrismCassette\CassetteManager;
+use Rushing\LaravelCassette\CassetteManager;
+use Rushing\LaravelCassette\Exceptions\CassetteMissException;
 use Rushing\PrismCassette\CassetteProvider;
-use Rushing\PrismCassette\Exceptions\CassetteMissException;
 use Rushing\PrismCassette\Tests\PassthroughTestCase;
 
 uses(PassthroughTestCase::class);

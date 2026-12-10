@@ -7,7 +7,9 @@ use Prism\Prism\Images\Response as ImagesResponse;
 use Prism\Prism\ValueObjects\GeneratedImage;
 use Prism\Prism\ValueObjects\Meta;
 use Prism\Prism\ValueObjects\Usage;
-use Rushing\PrismCassette\Contracts\CassetteSerializer;
+use Rushing\LaravelCassette\Contracts\CassetteSerializer;
+use Rushing\LaravelCassette\Support\Usage as CassetteUsage;
+use Rushing\PrismCassette\Support\PrismUsage;
 
 /**
  * Tapes Prism-native image generation (provider->images(): Images\Response). Ships in cassette
@@ -104,9 +106,9 @@ class ImagesSerializer implements CassetteSerializer
         );
     }
 
-    public function usage(object $response): Usage
+    public function usage(object $response): CassetteUsage
     {
         /** @var ImagesResponse $response */
-        return $response->usage;
+        return PrismUsage::toCassette($response->usage);
     }
 }

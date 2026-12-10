@@ -1,6 +1,6 @@
 <?php
 
-use Rushing\PrismCassette\CassetteManager;
+use Rushing\LaravelCassette\CassetteManager;
 use Rushing\PrismCassette\CassetteProvider;
 use Rushing\PrismCassette\Tests\PassthroughTestCase;
 

@@ -1,9 +1,9 @@
 <?php
 
-use Prism\Prism\ValueObjects\Usage;
-use Rushing\PrismCassette\CassetteManager;
+use Rushing\LaravelCassette\CassetteManager;
+use Rushing\LaravelCassette\Contracts\CassetteSerializer;
+use Rushing\LaravelCassette\Support\Usage;
 use Rushing\PrismCassette\CassetteProvider;
-use Rushing\PrismCassette\Contracts\CassetteSerializer;
 use Rushing\PrismCassette\Serializers\ImagesSerializer;
 
 /**

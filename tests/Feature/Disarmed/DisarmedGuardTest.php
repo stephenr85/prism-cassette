@@ -1,7 +1,7 @@
 <?php
 
-use Rushing\PrismCassette\CassetteManager;
-use Rushing\PrismCassette\Exceptions\CassetteDisarmedException;
+use Rushing\LaravelCassette\CassetteManager;
+use Rushing\LaravelCassette\Exceptions\CassetteDisarmedException;
 use Rushing\PrismCassette\Tests\DisarmedTestCase;
 
 uses(DisarmedTestCase::class);

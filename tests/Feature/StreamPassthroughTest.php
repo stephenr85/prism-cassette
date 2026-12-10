@@ -7,8 +7,8 @@ use Prism\Prism\Text\Request as TextRequest;
 use Prism\Prism\Text\Response as TextResponse;
 use Prism\Prism\ValueObjects\Meta;
 use Prism\Prism\ValueObjects\Usage;
+use Rushing\LaravelCassette\Drivers\FileCassetteStore;
 use Rushing\PrismCassette\CassetteProvider;
-use Rushing\PrismCassette\Drivers\FileCassetteStore;
 
 // ── stream(): the override that keeps ->asStream() from throwing ────────────
 
