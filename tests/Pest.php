@@ -2,9 +2,15 @@
 
 use Illuminate\Support\Collection;
 use Prism\Prism\Enums\FinishReason;
+use Prism\Prism\Images\Request as ImagesRequest;
+use Prism\Prism\Images\Response as ImagesResponse;
 use Prism\Prism\Providers\Provider;
+use Prism\Prism\Providers\Provider as ProviderBase;
 use Prism\Prism\Text\Request;
+use Prism\Prism\Text\Request as TextRequest;
 use Prism\Prism\Text\Response;
+use Prism\Prism\ValueObjects\GeneratedImage;
+use Prism\Prism\ValueObjects\Messages\SystemMessage;
 use Prism\Prism\ValueObjects\Messages\UserMessage;
 use Prism\Prism\ValueObjects\Meta;
 use Prism\Prism\ValueObjects\Usage;
@@ -83,4 +89,63 @@ function footgunJsonFiles(string $dir): array
     }
 
     return $result;
+}
+
+function tempTextDir(): string
+{
+    return sys_get_temp_dir().'/cassette-text-'.uniqid();
+}
+
+function textRequest(
+    string $prompt = 'Hello',
+    ?float $temperature = null,
+    ?string $systemPrompt = null,
+): TextRequest {
+    return new TextRequest(
+        model: 'gpt-4o',
+        providerKey: 'openai',
+        systemPrompts: $systemPrompt ? [new SystemMessage($systemPrompt)] : [],
+        prompt: null,
+        messages: [new UserMessage($prompt)],
+        maxSteps: 1,
+        maxTokens: null,
+        temperature: $temperature,
+        topP: null,
+        tools: [],
+        clientOptions: [],
+        clientRetry: [0],
+        toolChoice: null,
+    );
+}
+
+function imagesRequest(string $prompt = 'a red apple'): ImagesRequest
+{
+    return new ImagesRequest(
+        model: 'dall-e-3',
+        providerKey: 'openai',
+        systemPrompts: [],
+        prompt: $prompt,
+        clientOptions: [],
+        clientRetry: [],
+        additionalContent: [],
+    );
+}
+
+function imagesDelegate(): ProviderBase
+{
+    return new class extends ProviderBase
+    {
+        public int $calls = 0;
+
+        public function images(ImagesRequest $request): ImagesResponse
+        {
+            $this->calls++;
+
+            return new ImagesResponse(
+                images: [new GeneratedImage(url: 'https://example.test/apple.png')],
+                usage: new Usage(0, 0),
+                meta: new Meta('img-1', 'dall-e-3'),
+            );
+        }
+    };
 }

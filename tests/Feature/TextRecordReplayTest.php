@@ -4,10 +4,7 @@ use Illuminate\Support\Collection;
 use Prism\Prism\Enums\FinishReason;
 use Prism\Prism\Providers\Provider as ProviderBase;
 use Prism\Prism\Text\Request;
-use Prism\Prism\Text\Request as TextRequest;
 use Prism\Prism\Text\Response as TextResponse;
-use Prism\Prism\ValueObjects\Messages\SystemMessage;
-use Prism\Prism\ValueObjects\Messages\UserMessage;
 use Prism\Prism\ValueObjects\Meta;
 use Prism\Prism\ValueObjects\Usage;
 use Rushing\LaravelCassette\Drivers\FileCassetteStore;
@@ -135,33 +132,6 @@ it('changing system prompt produces a different cassette key', function () {
 });
 
 // ── Helpers ───────────────────────────────────────────────────────────────
-
-function tempTextDir(): string
-{
-    return sys_get_temp_dir().'/cassette-text-'.uniqid();
-}
-
-function textRequest(
-    string $prompt = 'Hello',
-    ?float $temperature = null,
-    ?string $systemPrompt = null,
-): TextRequest {
-    return new TextRequest(
-        model: 'gpt-4o',
-        providerKey: 'openai',
-        systemPrompts: $systemPrompt ? [new SystemMessage($systemPrompt)] : [],
-        prompt: null,
-        messages: [new UserMessage($prompt)],
-        maxSteps: 1,
-        maxTokens: null,
-        temperature: $temperature,
-        topP: null,
-        tools: [],
-        clientOptions: [],
-        clientRetry: [0],
-        toolChoice: null,
-    );
-}
 
 function fakeTextDelegate(string $text, int $promptTokens = 5, int $completionTokens = 2): ProviderBase
 {

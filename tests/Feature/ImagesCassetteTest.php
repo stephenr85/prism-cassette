@@ -1,49 +1,11 @@
 <?php
 
 use Illuminate\Support\Facades\Http;
-use Prism\Prism\Images\Request as ImagesRequest;
-use Prism\Prism\Images\Response as ImagesResponse;
-use Prism\Prism\Providers\Provider as ProviderBase;
-use Prism\Prism\ValueObjects\GeneratedImage;
-use Prism\Prism\ValueObjects\Meta;
-use Prism\Prism\ValueObjects\Usage;
 use Rushing\LaravelCassette\Drivers\FileCassetteStore;
 use Rushing\LaravelCassette\Exceptions\CassetteMissException;
 use Rushing\PrismCassette\CassetteProvider;
 
 // ── images(): the override that keeps Prism::image() from throwing "unsupported" ──
-
-function imagesRequest(string $prompt = 'a red apple'): ImagesRequest
-{
-    return new ImagesRequest(
-        model: 'dall-e-3',
-        providerKey: 'openai',
-        systemPrompts: [],
-        prompt: $prompt,
-        clientOptions: [],
-        clientRetry: [],
-        additionalContent: [],
-    );
-}
-
-function imagesDelegate(): ProviderBase
-{
-    return new class extends ProviderBase
-    {
-        public int $calls = 0;
-
-        public function images(ImagesRequest $request): ImagesResponse
-        {
-            $this->calls++;
-
-            return new ImagesResponse(
-                images: [new GeneratedImage(url: 'https://example.test/apple.png')],
-                usage: new Usage(0, 0),
-                meta: new Meta('img-1', 'dall-e-3'),
-            );
-        }
-    };
-}
 
 function imagesTempDir(): string
 {
